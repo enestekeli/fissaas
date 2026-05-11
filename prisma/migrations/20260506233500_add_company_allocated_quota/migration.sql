@@ -1,0 +1,1 @@
+ALTER TABLE "Companies" ADD COLUMN "allocated_quota" INTEGER NOT NULL DEFAULT 0;

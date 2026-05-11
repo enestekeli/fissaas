@@ -1,0 +1,13 @@
+{
+  "receipt_date": "2026-05-07",
+  "receipt_no": "A123456",
+  "vendor_vkn": "1234567890",
+  "total_amount": 500.0,
+  "tax_amount": 100.0,
+  "tax_rate": 20.0,
+  "category": "Akaryakit",
+  "confidence_score": 95.0,
+  "raw_text": "FIS NO: A123456 ...",
+  "warnings": []
+}
+

@@ -1,0 +1,43 @@
+{
+  "info": {
+    "name": "OCR Motoru Analyze API",
+    "_postman_id": "8f5d9d4e-4f68-4a77-b65d-2ff2f7c5cbcc",
+    "description": "Smoke test collection for OCR /analyze endpoint.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Analyze Receipt",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-api-key",
+            "value": "change-this-ocr-api-key"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"receipt_id\": \"r-20260511-0001\",\n  \"company_id\": \"4f65b2d1-cbc4-42cc-a2b2-9a79a2e12a9a\",\n  \"image_url\": \"https://example.com/uploads/receipts/receipt-1.jpg\",\n  \"requested_at\": \"2026-05-11T12:00:00.000Z\",\n  \"trace_id\": \"trace-20260511-0001\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:4000/analyze",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "4000",
+          "path": [
+            "analyze"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
+

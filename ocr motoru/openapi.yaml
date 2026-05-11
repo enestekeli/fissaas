@@ -1,0 +1,128 @@
+openapi: 3.0.3
+info:
+  title: OCR Motoru Analyze API
+  version: 1.0.0
+servers:
+  - url: http://localhost:4000
+paths:
+  /analyze:
+    post:
+      summary: Analyze a receipt image and return structured OCR data
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeRequest"
+      responses:
+        "200":
+          description: OCR result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyzeSuccess"
+        "400":
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyzeError"
+        "401":
+          description: Invalid API key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyzeError"
+        "422":
+          description: OCR could not parse this image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyzeError"
+        "500":
+          description: OCR engine internal failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyzeError"
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+  schemas:
+    AnalyzeRequest:
+      type: object
+      required:
+        - receipt_id
+        - company_id
+        - image_url
+        - requested_at
+      properties:
+        receipt_id:
+          type: string
+        company_id:
+          type: string
+        image_url:
+          type: string
+          format: uri
+        requested_at:
+          type: string
+          format: date-time
+        trace_id:
+          type: string
+    AnalyzeSuccess:
+      type: object
+      required:
+        - receipt_date
+        - receipt_no
+        - vendor_vkn
+        - total_amount
+        - tax_amount
+        - tax_rate
+        - category
+        - confidence_score
+      properties:
+        receipt_date:
+          type: string
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        receipt_no:
+          type: string
+        vendor_vkn:
+          type: string
+          pattern: "^[0-9]{10,11}$"
+        total_amount:
+          type: number
+        tax_amount:
+          type: number
+        tax_rate:
+          type: number
+        category:
+          type: string
+        confidence_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        raw_text:
+          type: string
+        warnings:
+          type: array
+          items:
+            type: string
+    AnalyzeError:
+      type: object
+      required:
+        - error_code
+        - message
+        - retryable
+      properties:
+        error_code:
+          type: string
+        message:
+          type: string
+        retryable:
+          type: boolean
+

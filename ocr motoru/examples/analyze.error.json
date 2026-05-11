@@ -1,0 +1,6 @@
+{
+  "error_code": "OCR_TIMEOUT",
+  "message": "OCR request timed out while downloading image.",
+  "retryable": true
+}
+

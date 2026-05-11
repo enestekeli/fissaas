@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ReceiptStatus {
+  pending
+  approved
+  rejected
+}
+
+model Accountant {
+  id                  String    @id @default(uuid()) @db.Uuid
+  name                String
+  email               String    @unique
+  passwordHash        String    @map("password_hash")
+  totalMonthlyQuota   Int       @map("total_monthly_quota")
+  usedQuota           Int       @default(0) @map("used_quota")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  companies           Company[]
+
+  @@map("Accountants")
+}
+
+model Company {
+  id            String        @id @default(uuid()) @db.Uuid
+  accountantId  String        @map("accountant_id") @db.Uuid
+  companyName   String        @map("company_name")
+  vkn           String
+  clientCode    String        @unique @map("client_code")
+  passwordHash  String        @map("password_hash")
+  allocatedQuota Int          @map("allocated_quota")
+  usedQuota      Int          @default(0) @map("used_quota")
+  isActive      Boolean       @default(true) @map("is_active")
+  accountant    Accountant    @relation(fields: [accountantId], references: [id], onDelete: Cascade)
+  accountCodes  AccountCode[]
+  receipts      Receipt[]
+
+  @@index([accountantId])
+  @@unique([accountantId, vkn])
+  @@map("Companies")
+}
+
+model AccountCode {
+  id            String   @id @default(uuid()) @db.Uuid
+  companyId     String   @map("company_id") @db.Uuid
+  categoryName  String   @map("category_name")
+  accountCode   String   @map("account_code")
+  company       Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, categoryName])
+  @@index([companyId])
+  @@map("Account_Codes")
+}
+
+model Receipt {
+  id              String        @id @default(uuid()) @db.Uuid
+  companyId       String        @map("company_id") @db.Uuid
+  imageUrl        String?       @map("image_url")
+  receiptDate     DateTime      @map("receipt_date")
+  receiptNo       String        @map("receipt_no")
+  vendorVkn       String        @map("vendor_vkn")
+  totalAmount     Decimal       @map("total_amount") @db.Decimal(12, 2)
+  taxAmount       Decimal       @map("tax_amount") @db.Decimal(12, 2)
+  taxRate         Decimal       @map("tax_rate") @db.Decimal(5, 2)
+  category        String
+  accountCode     String?       @map("account_code")
+  confidenceScore Decimal?      @map("confidence_score") @db.Decimal(5, 2)
+  status          ReceiptStatus @default(pending)
+  createdAt       DateTime      @default(now()) @map("created_at")
+  company         Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([status])
+  @@unique([companyId, vendorVkn, receiptNo, receiptDate])
+  @@map("Receipts")
+}
